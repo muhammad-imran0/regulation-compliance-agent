@@ -1,0 +1,33 @@
+{
+  "name": "regulation-compliance-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Proof of concept: extract testable rules from an FCA source and check marketing text against them, with visible reasoning.",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "extract": "tsx scripts/extract.ts",
+    "check": "tsx scripts/check.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^15.5.31",
+    "openai": "^7.77.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
