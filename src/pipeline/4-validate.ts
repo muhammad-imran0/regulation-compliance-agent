@@ -16,15 +16,17 @@ import type { CheckResponseSchema } from "../lib/types";
 export function validateFinding(rule: Rule, answer: z.infer<typeof CheckResponseSchema>, material: string): Finding {
   const notes: string[] = [];
   let { verdict, applies } = answer;
+  // Ignore empty strings: the model sometimes sends [""] when nothing can be quoted.
+  const evidence = answer.evidence.map((q) => q.trim()).filter(Boolean);
 
-  const missingQuotes = answer.evidence.filter((q) => !containsQuote(material, q));
+  const missingQuotes = evidence.filter((q) => !containsQuote(material, q));
   const evidenceVerified = missingQuotes.length === 0;
   if (!evidenceVerified) {
     notes.push(`Evidence not found in the material: ${missingQuotes.map((q) => `"${q}"`).join(", ")}`);
     if (verdict === "fail" || verdict === "pass") verdict = "needs_review";
   }
 
-  if (verdict === "fail" && rule.checkType === "prohibited_content" && answer.evidence.length === 0) {
+  if (verdict === "fail" && rule.checkType === "prohibited_content" && evidence.length === 0) {
     notes.push("A prohibited-content failure must quote the offending words. None were given.");
     verdict = "needs_review";
   }
@@ -39,5 +41,5 @@ export function validateFinding(rule: Rule, answer: z.infer<typeof CheckResponse
     notes.push("No suggested fix was given.");
   }
 
-  return { ...answer, ruleId: rule.id, applies, verdict, evidenceVerified, validationNotes: notes };
+  return { ...answer, evidence, ruleId: rule.id, applies, verdict, evidenceVerified, validationNotes: notes };
 }

@@ -112,6 +112,13 @@ describe("4. validate", () => {
     expect(f.verdict).toBe("fail");
   });
 
+  it("ignores empty evidence strings on a missing-content fail", () => {
+    const f = validateFinding(rule({ checkType: "required_content" }), { applies: true, verdict: "fail", evidence: [""], reasoning: "No risk warning.", suggestedFix: "Add one." }, EXAMPLE);
+    expect(f.verdict).toBe("fail");
+    expect(f.evidence).toEqual([]);
+    expect(f.evidenceVerified).toBe(true);
+  });
+
   it("fixes contradictions between applies and verdict", () => {
     const f = validateFinding(rule(), { applies: false, verdict: "pass", evidence: [], reasoning: "x", suggestedFix: "" }, EXAMPLE);
     expect(f.verdict).toBe("not_applicable");
