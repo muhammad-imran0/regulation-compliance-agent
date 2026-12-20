@@ -70,18 +70,18 @@ Every correction is shown in the UI as a "Validator:" note, so the reviewer sees
 
 ### Example result (the ad from the brief)
 "Install our app and earn 12% a year, guaranteed. Thousands of investors already trust us. Sign up today, places are limited."
-gives **FAIL** (26 fail, 2 needs review, 3 pass, 6 not applicable with `gpt-4.1`). The three problems the brief lists are all caught:
+gives **FAIL** (30 fail, 1 needs review, 3 pass, 11 not applicable with `gpt-4.1`). The three problems the brief lists are all caught:
 
 | Problem in the brief | Rules that flag it | Evidence quoted |
 |---|---|---|
 | Misleading claim | COBS-4.2.1R-01 fail; COBS-4.2.5G-01 needs review (a guarantee can only be judged with facts outside the text) | "earn 12% a year, guaranteed" |
-| Pressure to act quickly | PRIN-2A.2-02 and PRIN-2A.2-04 fail (urgency and social proof exploit behavioural biases) | "Sign up today, places are limited", "Thousands of investors already trust us" |
+| Pressure to act quickly | PRIN-2A.2-02 and PRIN-2A.2-05 fail (urgency and social proof exploit behavioural biases) | "Sign up today, places are limited", "Thousands of investors already trust us" |
 | No risk warning | COBS-4.2.4G-01 and COBS-4.5.2R-05 fail (capital at risk not stated; benefits without risks) | "earn 12% a year, guaranteed" |
 
-Many rules overlap (for example, several provisions require risk to be shown), so the 26 fails come from these three underlying problems. Grouping findings by problem would be the next UI improvement.
+Many rules overlap (for example, several provisions require risk to be shown), so the 30 fails come from these three underlying problems. Grouping findings by problem would be the next UI improvement.
 
-The balanced example ("Capital at risk…", "Past performance is not a reliable indicator…") gets 3 to 4 fails across runs,
-mostly because it does not say what the fund invests in. That is a fair point for a real promotion, but shows the information rules are strict.
+The balanced example ("Capital at risk…", "Past performance is not a reliable indicator…") gets 3 to 5 fails across runs,
+mostly because it does not say what the fund invests in. In one run, "aims for long-term growth" was also read as a forecast that needs a forecast warning. That is a fair point for a real promotion, but shows the information rules are strict.
 
 ## What I did not include (cut on purpose)
 - **Live fetching of the regulation.** The FCA Handbook pages render with JavaScript, so I copied the selected provisions verbatim from the official PDF export and Handbook pages once. Production would ingest the official source automatically.
@@ -91,7 +91,7 @@ mostly because it does not say what the fund invests in. That is a fair point fo
 - **No rule de-duplication** across provisions (some rules overlap, e.g. COBS 4.2.1R and PRIN 2A.5.3R both say "fair, clear and not misleading").
 - **Principle-level rules are broad.** The PRIN 2A (Consumer Duty) rules, such as "avoid foreseeable harm", are harder to test from an advert than the specific COBS rules. Their findings should be read as prompts for human review, not as precise breaches.
 - **Text only:** no images, video or full-page layout ("prominent" really depends on layout).
-- **The API is local-only:** `/api/check` and `/api/rules` have no authentication or rate limit, and each check makes 37 paid LLM calls.
+- **The API is local-only:** `/api/check` and `/api/rules` have no authentication or rate limit, and each check makes 45 paid LLM calls.
 
 ## Key decisions
 
@@ -115,7 +115,7 @@ At production scale I would pick both models with an evaluation set, not by gues
 
 **Extract per provision, check per rule.**
 Small focused prompts miss fewer items, each rule keeps its source reference, every rule gets its own visible reasoning,
-and one bad answer does not break the rest. Trade-off: more calls. With 37 rules on `gpt-4.1` a check takes about a minute and a few cents;
+and one bad answer does not break the rest. Trade-off: more calls. With 45 rules on `gpt-4.1` a check takes about a minute and a few cents;
 production could batch rules or skip rules whose trigger is obviously absent.
 
 **Extraction is cached; checking is live.** The regulation changes rarely, but marketing text changes on every request.
@@ -128,7 +128,7 @@ This tells the checker how to treat missing evidence, and lets most rules return
 **Prompts live in `/prompts` as Markdown**, with a version line (`extract-rules@2`). The version is saved with every rule set,
 so results can be traced back to the prompt that produced them. Version 2 stops the model splitting standard phrases
 ("fair, clear and not misleading") into separate rules and requires conditions such as "unless" to be kept:
-with version 1, `gpt-6.3-astra` produced 65 overlapping rules; with version 2, 37.
+with version 1, `gpt-6.3-astra` produced 65 overlapping rules; with version 2, 37 (45 after the missing PRIN 2A.2 items were added to the source).
 
 ## Prompts
 - `prompts/extract-rules.md`: one obligation per rule; testable from the text alone; yes = compliant; exact source quote; skip untestable items; say when the rule applies.

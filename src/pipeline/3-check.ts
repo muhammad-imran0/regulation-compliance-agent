@@ -12,7 +12,7 @@ import { validateFinding } from "./4-validate";
  *  - Each answer is small and focused, so the model does not skip rules.
  *  - Every rule gets its own explicit verdict and reasoning (what the brief asks for).
  *  - Easy to re-run or debug a single rule.
- * Trade-off: more calls = more cost. 37 rules with gpt-4.1 take about a minute and a few cents;
+ * Trade-off: more calls = more cost. 45 rules with gpt-4.1 take about a minute and a few cents;
  * in production we could batch related rules or pre-filter rules that cannot apply.
  *
  * Each LLM answer then goes through STAGE 4 (deterministic validation).
